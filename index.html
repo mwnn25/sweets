@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>my ToDo ♡</title>
+
+<style>
+:root {
+  --page: #FFFFFF;
+  --todo-card: #F9DDD7;
+  --calendar-card: #F1D1D2;
+  --text: #80513F;
+  --sub-text: #A47763;
+  --accent: #B96F5D;
+  --line: #EBCBC2;
+  --white: #FFFAF4;
+
+  --rose: #D77E78;
+  --apricot: #E99B68;
+  --yellow: #E8C36E;
+  --terracotta: #C87561;
+  --chocolate: #80513F;
+
+  --shadow: 0 8px 24px rgba(139, 82, 62, 0.09);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--text);
+  font-family: sans-serif;
+}
+
+button, input, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+header {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5%;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #80513F;
+}
+
+.header-note {
+  color: #B58A75;
+  font-size: 13px;
+}
+
+main {
+  width: 90%;
+  max-width: 1400px;
+  margin: 0 auto;
+  height: calc(100vh - 100px);
+  min-height: 470px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  padding-bottom: 24px;
+}
+
+.card {
+  min-width: 0;
+  min-height: 0;
+  border-radius: 25px;
+  padding: 25px;
+  box-shadow: var(--shadow);
+  overflow-y: auto;
+}
+
+.todo-card {
+  background: var(--todo-card);
+}
+
+.calendar-card {
+  background: var(--calendar-card);
+}
+
+.section-title {
+  margin: 0 0 7px;
+  font-size: 23px;
+  font-weight: bold;
+  color: #80513F;
+}
+
+.section-subtitle {
+  font-size: 12px;
+  color: #A47763;
+  margin-bottom: 22px;
+}
+
+.add-area {
+  display: flex;
+  gap: 9px;
+  margin-bottom: 13px;
+}
+
+.add-area input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #EBC9BD;
+  border-radius: 13px;
+  padding: 12px 14px;
+  outline: none;
+  background: #FFFAF4;
+  color: var(--text);
+}
+
+.add-area input:focus {
+  border-color: #D99A80;
+}
+
+.add-area input::placeholder {
+  color: #C5A18F;
+}
+
+.add-button {
+  border: none;
+  border-radius: 13px;
+  padding: 0 20px;
+  color: #FFFAF4;
+  background: #B96F5D;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.add-button:hover {
+  background: #A85E4D;
+}
+
+.repeat-area {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.repeat-area label {
+  font-size: 12px;
+  color: #98715E;
+}
+
+.repeat-area select {
+  border: 1px solid #EBC9BD;
+  border-radius: 10px;
+  background: #FFFAF4;
+  color: #80513F;
+  padding: 7px 10px;
+  outline: none;
+  font-size: 12px;
+}
+
+.task-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: #98715E;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: rgba(255, 250, 244, 0.88);
+  border: 1px solid rgba(229, 183, 165, 0.5);
+  border-radius: 14px;
+  padding: 12px 13px;
+  min-height: 51px;
+}
+
+.task-item input[type="checkbox"] {
+  accent-color: #C87561;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.task-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  color: #80513F;
+}
+
+.task-name.completed {
+  text-decoration: line-through;
+  color: #B99B8D;
+}
+
+.category {
+  font-size: 10px;
+  padding: 4px 9px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.category.school {
+  background: #F7D9D2;
+  color: #A95F55;
+}
+
+.category.study {
+  background: #F9E8B9;
+  color: #9B7838;
+}
+
+.category.life {
+  background: #E9E5C9;
+  color: #827A48;
+}
+
+.category.other {
+  background: #F8DDC5;
+  color: #A86C48;
+}
+
+.delete-button {
+  border: none;
+  background: transparent;
+  color: #BD8C79;
+  font-size: 17px;
+  padding: 3px 5px;
+  border-radius: 7px;
+}
+
+.delete-button:hover {
+  background: #F7E2D9;
+  color: #A85E4D;
+}
+
+.empty-message {
+  text-align: center;
+  padding: 35px 10px;
+  font-size: 13px;
+  color: #B58A75;
+}
+
+/* カレンダー */
+
+.calendar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.month-label {
+  font-size: 22px;
+  font-weight: bold;
+  color: #80513F;
+}
+
+.month-buttons {
+  display: flex;
+  gap: 7px;
+}
+
+.month-buttons button {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  color: #895B4B;
+  background: #F8E5DF;
+  font-size: 16px;
+}
+
+.month-buttons button:hover {
+  background: #EBC4BD;
+}
+
+.today-button {
+  border: none;
+  border-radius: 20px;
+  padding: 7px 14px;
+  background: #F7E1D8;
+  color: #895B4B;
+  font-size: 11px;
+  margin-bottom: 17px;
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.weekdays div {
+  font-size: 12px;
+  color: #A47763;
+  padding: 7px 0;
+}
+
+.weekdays div:first-child {
+  color: #C66E68;
+}
+
+.weekdays div:last-child {
+  color: #B47D69;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.day {
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  border-radius: 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: 0.15s;
+  color: #80513F;
+}
+
+.day:hover {
+  background: rgba(255, 250, 244, 0.65);
+}
+
+.day.empty {
+  cursor: default;
+}
+
+.day.today {
+  border-color: #D99A80;
+}
+
+.day.selected {
+  background: #C97970;
+  border-color: #B96F5D;
+  color: #FFFFFF;
+  font-weight: bold;
+}
+
+.day-number {
+  font-size: 13px;
+}
+
+.day-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  min-height: 6px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.dot.school {
+  background: var(--rose);
+}
+
+.dot.study {
+  background: var(--yellow);
+}
+
+.dot.life {
+  background: #A5A05F;
+}
+
+.dot.other {
+  background: var(--apricot);
+}
+
+.day.selected .dot {
+  border: 1px solid rgba(255,255,255,0.75);
+}
+
+.selected-date {
+  margin-top: 22px;
+  padding: 16px;
+  border-radius: 17px;
+  background: rgba(255, 250, 244, 0.78);
+  border: 1px solid #EBCBC2;
+}
+
+.selected-date-title {
+  font-size: 15px;
+  font-weight: bold;
+  color: #80513F;
+  margin-bottom: 12px;
+}
+
+.selected-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.selected-task {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #80513F;
+}
+
+.selected-task .dot {
+  flex-shrink: 0;
+}
+
+.no-task {
+  color: #B58A75;
+  font-size: 12px;
+}
+
+@media (max-width: 850px) {
+  main {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 0;
+  }
+
+  .card {
+    min-height: 420px;
+  }
+
+  .calendar-card {
+    min-height: 500px;
+  }
+}
+
+@media (max-height: 650px) and (min-width: 851px) {
+  header {
+    height: 60px;
+  }
+
+  main {
+    height: calc(100vh - 75px);
+    gap: 15px;
+  }
+
+  .card {
+    padding: 18px;
+  }
+
+  .section-subtitle {
+    margin-bottom: 14px;
+  }
+
+  .calendar-grid {
+    gap: 3px;
+  }
+
+  .day {
+    border-radius: 9px;
+    gap: 2px;
+  }
+
+  .selected-date {
+    margin-top: 12px;
+    padding: 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">my ToDo ♡</div>
+  <div class="header-note">little things, little by little.</div>
+</header>
+
+<main>
+
+  <section class="card todo-card">
+    <h1 class="section-title">ToDo List</h1>
+    <div class="section-subtitle">今日やることをひとつずつ ✧</div>
+
+    <div class="add-area">
+      <input id="taskInput" type="text" placeholder="やることを入力">
+      <button class="add-button" id="addButton">追加</button>
+    </div>
+
+    <div class="repeat-area">
+      <label for="repeatSelect">くり返し</label>
+      <select id="repeatSelect">
+        <option value="once">この日だけ</option>
+        <option value="weekday">平日固定</option>
+        <option value="weekend">休日固定</option>
+        <option value="daily">毎日固定</option>
+      </select>
+    </div>
+
+    <div class="task-info">
+      <span id="dateLabel"></span>
+      <span id="remainingCount">残り 0 件</span>
+    </div>
+
+    <div class="task-list" id="taskList"></div>
+  </section>
+
+  <section class="card calendar-card">
+    <h1 class="section-title">Calendar</h1>
+    <div class="section-subtitle">予定を確認しよう ♡</div>
+
+    <div class="calendar-top">
+      <div class="month-label" id="monthLabel"></div>
+      <div class="month-buttons">
+        <button id="prevMonth">‹</button>
+        <button id="nextMonth">›</button>
+      </div>
+    </div>
+
+    <button class="today-button" id="todayButton">今日に戻る</button>
+
+    <div class="weekdays">
+      <div>日</div>
+      <div>月</div>
+      <div>火</div>
+      <div>水</div>
+      <div>木</div>
+      <div>金</div>
+      <div>土</div>
+    </div>
+
+    <div class="calendar-grid" id="calendarGrid"></div>
+
+    <div class="selected-date">
+      <div class="selected-date-title" id="selectedDateTitle"></div>
+      <div class="selected-task-list" id="selectedTaskList"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const taskInput = document.getElementById("taskInput");
+const addButton = document.getElementById("addButton");
+const repeatSelect = document.getElementById("repeatSelect");
+const taskList = document.getElementById("taskList");
+const remainingCount = document.getElementById("remainingCount");
+const dateLabel = document.getElementById("dateLabel");
+
+const monthLabel = document.getElementById("monthLabel");
+const calendarGrid = document.getElementById("calendarGrid");
+const selectedDateTitle = document.getElementById("selectedDateTitle");
+const selectedTaskList = document.getElementById("selectedTaskList");
+
+const today = new Date();
+
+let selectedDate = formatDate(today);
+let displayedYear = today.getFullYear();
+let displayedMonth = today.getMonth();
+
+let tasks = [];
+
+try {
+  tasks = JSON.parse(localStorage.getItem("warmTodoTasks")) || [];
+} catch (e) {
+  tasks = [];
+}
+
+function formatDate(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function saveTasks() {
+  localStorage.setItem("warmTodoTasks", JSON.stringify(tasks));
+}
+
+function getCategory(text) {
+  const value = text.toLowerCase();
+
+  if (/学校|授業|宿題|提出|テスト|先生|部活|教科|レポート/.test(value)) {
+    return "school";
+  }
+
+  if (/勉強|英語|数学|国語|理科|社会|暗記|復習|予習|課題/.test(value)) {
+    return "study";
+  }
+
+  if (/掃除|洗濯|買い物|片付け|ごみ|料理|家|部屋/.test(value)) {
+    return "life";
+  }
+
+  return "other";
+}
+
+function getCategoryName(category) {
+  const names = {
+    school: "学校",
+    study: "勉強",
+    life: "生活",
+    other: "その他"
+  };
+
+  return names[category] || "その他";
+}
+
+function isTaskForDate(task, dateString) {
+  const date = new Date(dateString + "T00:00:00");
+  const day = date.getDay();
+
+  if (task.repeat === "daily") {
+    return true;
+  }
+
+  if (task.repeat === "weekday") {
+    return day >= 1 && day <= 5;
+  }
+
+  if (task.repeat === "weekend") {
+    return day === 0 || day === 6;
+  }
+
+  return task.date === dateString;
+}
+
+function getTasksForDate(dateString) {
+  return tasks.filter(task => isTaskForDate(task, dateString));
+}
+
+function isCompleted(task, dateString) {
+  return (task.completedDates || []).includes(dateString);
+}
+
+function renderTasks() {
+  const currentTasks = getTasksForDate(selectedDate);
+
+  taskList.innerHTML = "";
+  dateLabel.textContent = selectedDate.replaceAll("-", "/");
+
+  const remaining = currentTasks.filter(
+    task => !isCompleted(task, selectedDate)
+  ).length;
+
+  remainingCount.textContent = `残り ${remaining} 件`;
+
+  if (currentTasks.length === 0) {
+    taskList.innerHTML =
+      '<div class="empty-message">まだやることはないよ ♡</div>';
+    return;
+  }
+
+  currentTasks.forEach(task => {
+    const item = document.createElement("div");
+    item.className = "task-item";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = isCompleted(task, selectedDate);
+
+    checkbox.addEventListener("change", () => {
+      if (!task.completedDates) {
+        task.completedDates = [];
+      }
+
+      if (checkbox.checked) {
+        if (!task.completedDates.includes(selectedDate)) {
+          task.completedDates.push(selectedDate);
+        }
+      } else {
+        task.completedDates =
+          task.completedDates.filter(d => d !== selectedDate);
+      }
+
+      saveTasks();
+      renderAll();
+    });
+
+    const name = document.createElement("span");
+    name.className = "task-name";
+    name.textContent = task.text;
+
+    if (checkbox.checked) {
+      name.classList.add("completed");
+    }
+
+    const category = document.createElement("span");
+    category.className = `category ${task.category}`;
+    category.textContent = getCategoryName(task.category);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete-button";
+    deleteButton.textContent = "×";
+    deleteButton.title = "削除";
+
+    deleteButton.addEventListener("click", () => {
+      tasks = tasks.filter(t => t.id !== task.id);
+      saveTasks();
+      renderAll();
+    });
+
+    item.append(checkbox, name, category, deleteButton);
+    taskList.appendChild(item);
+  });
+}
+
+function addTask() {
+  const text = taskInput.value.trim();
+
+  if (!text) return;
+
+  const task = {
+    id: Date.now() + Math.random(),
+    text: text,
+    date: selectedDate,
+    repeat: repeatSelect.value,
+    category: getCategory(text),
+    completedDates: []
+  };
+
+  tasks.push(task);
+  saveTasks();
+
+  taskInput.value = "";
+  taskInput.focus();
+
+  renderAll();
+}
+
+addButton.addEventListener("click", addTask);
+
+taskInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    addTask();
+  }
+});
+
+function renderCalendar() {
+  monthLabel.textContent = `${displayedYear}年 ${displayedMonth + 1}月`;
+  calendarGrid.innerHTML = "";
+
+  const firstDay = new Date(displayedYear, displayedMonth, 1).getDay();
+  const lastDate = new Date(displayedYear, displayedMonth + 1, 0).getDate();
+
+  for (let i = 0; i < firstDay; i++) {
+    const empty = document.createElement("div");
+    empty.className = "day empty";
+    calendarGrid.appendChild(empty);
+  }
+
+  for (let day = 1; day <= lastDate; day++) {
+    const date = new Date(displayedYear, displayedMonth, day);
+    const dateString = formatDate(date);
+
+    const cell = document.createElement("div");
+    cell.className = "day";
+
+    if (dateString === formatDate(today)) {
+      cell.classList.add("today");
+    }
+
+    if (dateString === selectedDate) {
+      cell.classList.add("selected");
+    }
+
+    const number = document.createElement("span");
+    number.className = "day-number";
+    number.textContent = day;
+
+    const dots = document.createElement("div");
+    dots.className = "day-dots";
+
+    const dayTasks = getTasksForDate(dateString);
+    const categories = [...new Set(dayTasks.map(task => task.category))];
+
+    categories.slice(0, 4).forEach(category => {
+      const dot = document.createElement("span");
+      dot.className = `dot ${category}`;
+      dots.appendChild(dot);
+    });
+
+    cell.append(number, dots);
+
+    cell.addEventListener("click", () => {
+      selectedDate = dateString;
+      renderAll();
+    });
+
+    calendarGrid.appendChild(cell);
+  }
+}
+
+function renderSelectedDate() {
+  const date = new Date(selectedDate + "T00:00:00");
+
+  selectedDateTitle.textContent =
+    `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+
+  selectedTaskList.innerHTML = "";
+
+  const dayTasks = getTasksForDate(selectedDate);
+
+  if (dayTasks.length === 0) {
+    selectedTaskList.innerHTML =
+      '<div class="no-task">この日の予定はありません ♡</div>';
+    return;
+  }
+
+  dayTasks.forEach(task => {
+    const row = document.createElement("div");
+    row.className = "selected-task";
+
+    const dot = document.createElement("span");
+    dot.className = `dot ${task.category}`;
+
+    const text = document.createElement("span");
+    text.textContent = task.text;
+
+    if (isCompleted(task, selectedDate)) {
+      text.style.textDecoration = "line-through";
+      text.style.opacity = "0.55";
+    }
+
+    row.append(dot, text);
+    selectedTaskList.appendChild(row);
+  });
+}
+
+function renderAll() {
+  renderTasks();
+  renderCalendar();
+  renderSelectedDate();
+}
+
+document.getElementById("prevMonth").addEventListener("click", () => {
+  displayedMonth--;
+
+  if (displayedMonth < 0) {
+    displayedMonth = 11;
+    displayedYear--;
+  }
+
+  renderCalendar();
+});
+
+document.getElementById("nextMonth").addEventListener("click", () => {
+  displayedMonth++;
+
+  if (displayedMonth > 11) {
+    displayedMonth = 0;
+    displayedYear++;
+  }
+
+  renderCalendar();
+});
+
+document.getElementById("todayButton").addEventListener("click", () => {
+  selectedDate = formatDate(today);
+  displayedYear = today.getFullYear();
+  displayedMonth = today.getMonth();
+  renderAll();
+});
+
+renderAll();
+</script>
+
+</body>
+</html>
